@@ -1,0 +1,37 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: ai-app
+  namespace: ai-docker
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: ai-app
+  template:
+    metadata:
+      labels:
+        app: ai-app
+    spec:
+      containers:
+      - name: ai-app
+        image: vijaypranesh/ai-dockerfile-generator:latest
+        env:
+        - name: OLLAMA_HOST
+          value: "http://ollama-service:11434"
+        ports:
+        - containerPort: 8080
+
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: ai-app-service
+  namespace: ai-docker
+spec:
+  type: LoadBalancer
+  selector:
+    app: ai-app
+  ports:
+    - port: 80
+      targetPort: 8080
